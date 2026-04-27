@@ -1,0 +1,35 @@
+steps:
+  # 1. Build and push Meal Service
+  - name: 'gcr.io/cloud-builders/docker'
+    args: ['build', '-t', 'us-central1-docker.pkg.dev/$PROJECT_ID/moodbite-repo/meal-service:$COMMIT_SHA', '-f', 'packages/meal-service/Dockerfile', '.']
+  - name: 'gcr.io/cloud-builders/docker'
+    args: ['push', 'us-central1-docker.pkg.dev/$PROJECT_ID/moodbite-repo/meal-service:$COMMIT_SHA']
+
+  # 2. Build and push Pattern Service
+  - name: 'gcr.io/cloud-builders/docker'
+    args: ['build', '-t', 'us-central1-docker.pkg.dev/$PROJECT_ID/moodbite-repo/pattern-service:$COMMIT_SHA', '-f', 'packages/pattern-service/Dockerfile', '.']
+  - name: 'gcr.io/cloud-builders/docker'
+    args: ['push', 'us-central1-docker.pkg.dev/$PROJECT_ID/moodbite-repo/pattern-service:$COMMIT_SHA']
+
+  # 3. Build and push Nudge Service
+  - name: 'gcr.io/cloud-builders/docker'
+    args: ['build', '-t', 'us-central1-docker.pkg.dev/$PROJECT_ID/moodbite-repo/nudge-service:$COMMIT_SHA', '-f', 'packages/nudge-service/Dockerfile', '.']
+  - name: 'gcr.io/cloud-builders/docker'
+    args: ['push', 'us-central1-docker.pkg.dev/$PROJECT_ID/moodbite-repo/nudge-service:$COMMIT_SHA']
+
+  # 4. Trigger Cloud Deploy release
+  - name: 'google/cloud-sdk:latest'
+    entrypoint: 'gcloud'
+    args:
+      - 'deploy'
+      - 'releases'
+      - 'create'
+      - 'release-$SHORT_SHA'
+      - '--delivery-pipeline=moodbite-pipeline'
+      - '--region=us-central1'
+      - '--images=meal-service=us-central1-docker.pkg.dev/$PROJECT_ID/moodbite-repo/meal-service:$COMMIT_SHA,pattern-service=us-central1-docker.pkg.dev/$PROJECT_ID/moodbite-repo/pattern-service:$COMMIT_SHA,nudge-service=us-central1-docker.pkg.dev/$PROJECT_ID/moodbite-repo/nudge-service:$COMMIT_SHA'
+
+images:
+  - 'us-central1-docker.pkg.dev/$PROJECT_ID/moodbite-repo/meal-service:$COMMIT_SHA'
+  - 'us-central1-docker.pkg.dev/$PROJECT_ID/moodbite-repo/pattern-service:$COMMIT_SHA'
+  - 'us-central1-docker.pkg.dev/$PROJECT_ID/moodbite-repo/nudge-service:$COMMIT_SHA'

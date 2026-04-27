@@ -1,0 +1,29 @@
+apiVersion: deploy.cloud.google.com/v1
+kind: DeliveryPipeline
+metadata:
+  name: moodbite-pipeline
+description: Delivery pipeline for MoodBite microservices
+serialPipeline:
+  stages:
+  - targetId: staging
+    profiles: [staging]
+  - targetId: production
+    profiles: [production]
+
+---
+apiVersion: deploy.cloud.google.com/v1
+kind: Target
+metadata:
+  name: staging
+description: Staging Environment
+run:
+  location: projects/moodbite-project/locations/us-central1
+
+---
+apiVersion: deploy.cloud.google.com/v1
+kind: Target
+metadata:
+  name: production
+description: Production Environment
+run:
+  location: projects/moodbite-project/locations/us-central1
